@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>個人讀書筆記</title>
+    <meta name="theme-color" content="#2563eb">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+            max-width: 760px;
+            margin: 18px auto;
+            padding: 0 14px 40px;
+            line-height: 1.65;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .card {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+        }
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .header-title {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+        h2 {
+            margin: 0;
+            color: #0f172a;
+            font-size: 1.28rem;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .icon-btn {
+            padding: 5px 11px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #334155;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .icon-btn:hover {
+            border-color: #94a3b8;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        /* 分頁切換列 */
+        .nav-tabs {
+            display: flex;
+            gap: 5px;
+            background-color: #f1f5f9;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+        .nav-tab-btn {
+            flex: 1;
+            padding: 8px 6px;
+            border: none;
+            border-radius: 7px;
+            background: transparent;
+            color: #475569;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .nav-tab-btn:hover { color: #0f172a; }
+        .nav-tab-btn.active {
+            background-color: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* 提示訊息 */
+        .banner {
+            padding: 10px 13px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 14px;
+            display: none;
+        }
+        .banner.open { display: block; }
+        .banner.info { background-color: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+        .banner.ok { background-color: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+        .banner.err { background-color: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+        /* 篩選膠囊與輸入列 */
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .pill-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .pill-btn {
+            padding: 4px 11px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #475569;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .pill-btn:hover { border-color: #94a3b8; color: #0f172a; }
+        .pill-btn.active {
+            background-color: #1e293b;
+            border-color: #1e293b;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="search"],
+        input[type="password"],
+        input[type="url"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 0.94rem;
+            font-family: inherit;
+            color: #1e293b;
+            background-color: #ffffff;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+        }
+        textarea { resize: vertical; line-height: 1.6; }
+
+        .primary-btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 7px;
+            background-color: #2563eb;
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+        .primary-btn:hover:not(:disabled) { background-color: #1d4ed8; }
+        .primary-btn:disabled { opacity: 0.55; cursor: default; }
+
+        .secondary-btn {
+            padding: 7px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background-color: #ffffff;
+            color: #334155;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .secondary-btn:hover { background-color: #f1f5f9; border-color: #94a3b8; }
+
+        /* 書架卡片 */
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+        }
+        .book-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px;
+            background-color: #ffffff;
+            cursor: pointer;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .book-card:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+            transform: translateY(-1px);
+        }
+        .book-card-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #0f172a;
+            line-height: 1.4;
+        }
+        .book-card-author {
+            font-size: 0.84rem;
+            color: #64748b;
+        }
+        .book-card-foot {
+            margin-top: auto;
+            padding-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .status-badge {
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+        .st-reading { background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .st-done { background-color: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .st-todo { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+        .tag-text {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        /* 單書詳情區 */
+        .book-detail-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+        .book-detail-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 6px 0 2px;
+        }
+        .meta-details {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 9px 12px;
+            margin-bottom: 12px;
+            font-size: 0.86rem;
+            color: #475569;
+        }
+        .meta-details summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: #334155;
+            user-select: none;
+        }
+        .meta-pre {
+            white-space: pre-wrap;
+            margin: 8px 0 0;
+            line-height: 1.65;
+        }
+        .toc-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 8px;
+        }
+        .toc-chip {
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #334155;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+        .toc-chip:hover { border-color: #2563eb; color: #1d4ed8; }
+        .toc-chip.active { background-color: #2563eb; border-color: #2563eb; color: #ffffff; }
+
+        /* 筆記條目卡片 */
+        .note-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 13px 14px;
+            margin-bottom: 10px;
+            background-color: #ffffff;
+        }
+        .note-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+        .note-chap-badge {
+            font-weight: 600;
+            color: #1e293b;
+            background-color: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+        .note-page-badge {
+            font-weight: 600;
+            color: #475569;
+        }
+        .note-content {
+            font-size: 0.96rem;
+            color: #0f172a;
+            white-space: pre-wrap;
+            line-height: 1.7;
+        }
+        .note-reflection {
+            margin-top: 10px;
+            padding: 9px 12px;
+            border-left: 3px solid #2563eb;
+            background-color: #f8fafc;
+            border-radius: 0 7px 7px 0;
+            font-size: 0.92rem;
+            color: #1e293b;
+            white-space: pre-wrap;
+            line-height: 1.7;
+        }
+        .note-reflection-lbl {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #2563eb;
+            margin-bottom: 3px;
+        }
+        .note-memo {
+            margin-top: 8px;
+            padding: 8px 11px;
+            border-left: 3px solid #d97706;
+            background-color: #fffbeb;
+            border-radius: 0 7px 7px 0;
+            font-size: 0.88rem;
+            color: #78350f;
+            white-space: pre-wrap;
+            line-height: 1.65;
+        }
+        .note-memo-lbl {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #b45309;
+            margin-bottom: 3px;
+        }
+        .note-card a { color: #2563eb; word-break: break-all; }
+        mark {
+            background-color: #fef08a;
+            color: #0f172a;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        /* 表單排版 */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        @media (max-width: 560px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+        .form-hint {
+            font-size: 0.78rem;
+            color: #64748b;
+            margin-top: 3px;
+        }
+        .sub-mode-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.84rem;
+            color: #475569;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .empty-hint {
+            text-align: center;
+            color: #64748b;
+            padding: 28px 12px;
+            font-size: 0.93rem;
+        }
+
+        /* 登入卡片與上次閱讀標籤 */
+        .login-card {
+            max-width: 420px;
+            margin: 48px auto 0;
+        }
+        .login-sub {
+            font-size: 0.88rem;
+            color: #64748b;
+            margin: 4px 0 18px;
+        }
+        .last-read-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background-color: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+        .user-chip {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 專屬帳號密碼登入畫面（支援瀏覽器密碼管理工具與 Face ID / 指紋自動填入） -->
+<div id="loginCard" class="card login-card">
+    <h2>個人讀書筆記</h2>
+    <p class="login-sub">請輸入您的專屬帳號與密碼以存取雲端書庫</p>
+    <div id="loginBanner" class="banner" role="alert"></div>
+    <form id="loginForm" onsubmit="submitLogin(event)">
+        <div class="form-group">
+            <label for="loginUsername">帳號</label>
+            <input type="text" id="loginUsername" name="username" autocomplete="username" required placeholder="輸入帳號">
+        </div>
+        <div class="form-group">
+            <label for="loginPassword">密碼</label>
+            <input type="password" id="loginPassword" name="current-password" autocomplete="current-password" required placeholder="輸入密碼">
+        </div>
+        <div class="form-group" style="margin-bottom: 16px;">
+            <label class="checkbox-label">
+                <input type="checkbox" id="loginRememberChk" checked>
+                在此裝置保持登入（公用或共用電腦請取消勾選）
+            </label>
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="primary-btn" style="width: 100%;">登入書庫</button>
+    </form>
+</div>
+
+<!-- 主系統畫面（登入驗證通過後顯示） -->
+<div id="appCard" class="card" style="display: none;">
+    <div class="header-area">
+        <div class="header-title">
+            <h2>個人讀書筆記</h2>
+            <span id="headerUserChip" class="user-chip"></span>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="icon-btn" onclick="refreshLibrary()">↻ 同步</button>
+            <button type="button" class="icon-btn" onclick="logoutSession()">登出</button>
+        </div>
+    </div>
+
+    <div id="globalBanner" class="banner" role="status" aria-live="polite"></div>
+
+    <!-- 四大主功能分頁 -->
+    <div class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab-btn active" data-tab="library" onclick="switchTab('library')">書架瀏覽</button>
+        <button type="button" class="nav-tab-btn" data-tab="search" onclick="switchTab('search')">跨書搜尋</button>
+        <button type="button" class="nav-tab-btn" data-tab="add" onclick="switchTab('add')">新增筆記</button>
+        <button type="button" class="nav-tab-btn" data-tab="newbook" onclick="switchTab('newbook')">開新書</button>
+    </div>
+
+    <!-- 分頁 1：書架與單書筆記瀏覽 -->
+    <section id="panel-library" class="tab-panel active">
+        <div id="libraryListView">
+            <div class="toolbar-row">
+                <div class="pill-group" id="statusFilterPills">
+                    <button type="button" class="pill-btn active" data-st="全部" onclick="setStatusFilter('全部')">全部</button>
+                    <button type="button" class="pill-btn" data-st="閱讀中" onclick="setStatusFilter('閱讀中')">閱讀中</button>
+                    <button type="button" class="pill-btn" data-st="已讀完" onclick="setStatusFilter('已讀完')">已讀完</button>
+                    <button type="button" class="pill-btn" data-st="待讀" onclick="setStatusFilter('待讀')">待讀</button>
+                </div>
+                <input type="search" id="bookFilterInput" style="flex: 1; min-width: 150px;" placeholder="篩選書名、作者或標籤..." oninput="renderLibraryGrid()">
+            </div>
+            <div id="bookGridContainer"></div>
+        </div>
+
+        <div id="bookDetailView" style="display: none;">
+            <div class="book-detail-head">
+                <button type="button" class="secondary-btn" onclick="closeBookDetail()">← 返回書架</button>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+                    <select id="detailStatusSelect" style="width: auto; padding: 5px 9px; font-size: 0.84rem;" onchange="onDetailStatusChange()">
+                        <option value="閱讀中">閱讀中</option>
+                        <option value="已讀完">已讀完</option>
+                        <option value="待讀">待讀</option>
+                    </select>
+                    <a id="detailSheetLink" href="#" target="_blank" rel="noopener noreferrer" class="secondary-btn" style="text-decoration: none;">開啟試算表 ↗</a>
+                    <button type="button" class="primary-btn" style="padding: 6px 12px; font-size: 0.84rem;" onclick="jumpToAddNoteForCurrentBook()">＋ 新增筆記</button>
+                </div>
+            </div>
+
+            <div id="detailTitle" class="book-detail-title"></div>
+            <div id="detailSubtitle" style="font-size: 0.85rem; color: #64748b; margin-bottom: 10px;"></div>
+
+            <details id="detailMetaBox" class="meta-details" style="display: none;">
+                <summary>書籍與作者資料</summary>
+                <div id="detailMetaText" class="meta-pre"></div>
+            </details>
+
+            <details id="detailTocBox" class="meta-details" style="display: none;" open>
+                <summary>章節目錄（點擊可篩選該章筆記）</summary>
+                <div id="detailTocChips" class="toc-chips"></div>
+            </details>
+
+            <div class="toolbar-row">
+                <select id="detailChapterFilter" style="flex: 1; min-width: 150px;" onchange="renderBookNotesList()">
+                    <option value="">全部章節</option>
+                </select>
+                <input type="search" id="detailKeywordFilter" style="flex: 1; min-width: 150px;" placeholder="搜尋本書內容／心得..." oninput="renderBookNotesList()">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="detailOnlyRefChk" onchange="renderBookNotesList()">
+                    只看有心得／備註
+                </label>
+            </div>
+
+            <div id="detailNotesMeta" style="font-size: 0.82rem; color: #64748b; margin-bottom: 8px;"></div>
+            <div id="detailNotesList"></div>
+        </div>
+    </section>
+
+    <!-- 分頁 2：跨書全文檢索 -->
+    <section id="panel-search" class="tab-panel">
+        <div class="toolbar-row">
+            <input type="search" id="crossSearchInput" style="flex: 1; min-width: 180px;" placeholder="輸入關鍵字（跨所有書籍搜尋內容、心得、備註）..." onkeydown="if(event.key==='Enter') runCrossBookSearch()">
+            <button type="button" id="crossSearchBtn" class="primary-btn" onclick="runCrossBookSearch()">搜尋全書庫</button>
+        </div>
+        <div style="margin-bottom: 12px;">
+            <label class="checkbox-label">
+                <input type="checkbox" id="crossOnlyRefChk">
+                只搜尋有寫心得或備註的筆記
+            </label>
+        </div>
+        <div id="crossSearchMeta" style="font-size: 0.84rem; color: #64748b; margin-bottom: 10px;"></div>
+        <div id="crossSearchResults">
+            <div class="empty-hint">輸入關鍵字即可一次檢索書庫中每一本書的摘錄、心得與備註。</div>
+        </div>
+    </section>
+
+    <!-- 分頁 3：直接新增筆記 -->
+    <section id="panel-add" class="tab-panel">
+        <form id="addNoteForm" onsubmit="submitAddNote(event)">
+            <div class="form-group">
+                <label for="addBookSelect">選擇書籍 *</label>
+                <select id="addBookSelect" required onchange="onAddBookChange()"></select>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="addChapterInput">章節（可從目錄挑選或自填）</label>
+                    <input type="text" id="addChapterInput" list="addChapterDatalist" placeholder="例如：1. 馬丁路德與音樂 或 自序">
+                    <datalist id="addChapterDatalist"></datalist>
+                </div>
+                <div class="form-group">
+                    <label for="addPageInput">頁碼</label>
+                    <input type="text" id="addPageInput" placeholder="例如：24 或 xvii">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="addContentInput">內容（書摘／重點）</label>
+                <textarea id="addContentInput" rows="4" placeholder="貼上或輸入書中重點內容..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="addReflectionInput">心得（個人反思）</label>
+                <textarea id="addReflectionInput" rows="4" placeholder="寫下閱讀心得與反思..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="addMemoInput">備註（延伸連結、老師回覆等）</label>
+                <textarea id="addMemoInput" rows="2" placeholder="選填..."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button type="submit" id="addNoteSubmitBtn" class="primary-btn">寫入 Google 試算表</button>
+                <span id="addNoteStatus" style="font-size: 0.85rem; color: #64748b;"></span>
+            </div>
+        </form>
+    </section>
+
+    <!-- 分頁 4：一鍵開新書／匯入既有試算表 -->
+    <section id="panel-newbook" class="tab-panel">
+        <div class="sub-mode-bar">
+            <button type="button" id="modeCreateBtn" class="pill-btn active" onclick="setNewBookMode('create')">一鍵開新書（自動建表）</button>
+            <button type="button" id="modeLinkBtn" class="pill-btn" onclick="setNewBookMode('link')">匯入既有筆記試算表</button>
+        </div>
+
+        <!-- 模式 A：一鍵建立新試算表 -->
+        <form id="createBookForm" onsubmit="submitCreateBook(event)">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nbTitle">書名 *</label>
+                    <input type="text" id="nbTitle" required placeholder="例如：行動靈修學">
+                </div>
+                <div class="form-group">
+                    <label for="nbAuthor">作者</label>
+                    <input type="text" id="nbAuthor" placeholder="例如：巴默爾（Parker J. Palmer）">
+                </div>
+                <div class="form-group">
+                    <label for="nbPublisher">出版社</label>
+                    <input type="text" id="nbPublisher" placeholder="例如：校園書房出版社">
+                </div>
+                <div class="form-group">
+                    <label for="nbIsbn">ISBN</label>
+                    <input type="text" id="nbIsbn" placeholder="例如：978-986-198-327-1">
+                </div>
+                <div class="form-group">
+                    <label for="nbPubDate">出版日期</label>
+                    <input type="text" id="nbPubDate" placeholder="例如：201307">
+                </div>
+                <div class="form-group">
+                    <label for="nbStatus">閱讀狀態</label>
+                    <select id="nbStatus">
+                        <option value="閱讀中">閱讀中</option>
+                        <option value="待讀">待讀</option>
+                        <option value="已讀完">已讀完</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="nbTags">分類標籤（選填，可用頓號或逗號分隔）</label>
+                <input type="text" id="nbTags" placeholder="例如：靈修、職場神學">
+            </div>
+
+            <div class="form-group">
+                <label for="nbToc">目錄（每行一章，之後新增筆記會自動出現在下拉選單）</label>
+                <textarea id="nbToc" rows="5" placeholder="01. 第一章&#10;02. 第二章&#10;..."></textarea>
+            </div>
+
+            <button type="submit" id="createBookSubmitBtn" class="primary-btn">一鍵建立新書筆記試算表</button>
+        </form>
+
+        <!-- 模式 B：匯入既有筆記試算表 -->
+        <form id="linkBookForm" style="display: none;" onsubmit="submitLinkBook(event)">
+            <div class="form-group">
+                <label for="lkUrl">既有讀書筆記 Google Sheet 網址 *</label>
+                <input type="url" id="lkUrl" required placeholder="https://docs.google.com/spreadsheets/d/...">
+                <div class="form-hint">系統會自動從該試算表的「書籍與作者資料」或檔名抓取書名與作者並加入書庫總表。</div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="lkTags">分類標籤（選填）</label>
+                    <input type="text" id="lkTags" placeholder="例如：崇拜學、聖詩">
+                </div>
+                <div class="form-group">
+                    <label for="lkStatus">閱讀狀態</label>
+                    <select id="lkStatus">
+                        <option value="已讀完">已讀完</option>
+                        <option value="閱讀中">閱讀中</option>
+                        <option value="待讀">待讀</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" id="linkBookSubmitBtn" class="primary-btn">加入書庫總表</button>
+        </form>
+    </section>
+</div>
+
+<script>
+    // =========================================================================
+    // 【唯一設定處】請將部署好的 Google Apps Script 網頁應用程式網址貼在下方引號內
+    // 範例："https://script.google.com/macros/s/AKfycb.../exec"
+    // （網址本身不含任何私人資料，所有讀寫皆受您的專屬帳號密碼與後端憑證保護）
+    // =========================================================================
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzkwAmP1lRNvMP67dj5qSnJtMThTEF0zuQHoiE-XOiVq058h2p8oDvHcu-w61B5tOLvPw/exec";
+
+    const STORAGE_SESSION_KEY = "personal_reading_notes_session_v2";
+
+    const appState = {
+        token: "",
+        username: "",
+        lastBookId: "",
+        books: [],
+        statusFilter: "全部",
+        currentBook: null,
+        currentBookData: null,
+        bookNotesCache: new Map(),
+        activeTab: "library"
+    };
+
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    // 將純文字轉為安全 HTML，並自動將網址轉成可點擊連結、高亮關鍵字
+    function renderRichText(rawText, highlightKw = "") {
+        let html = escapeHtml(rawText);
+        if (highlightKw) {
+            const escKw = highlightKw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            html = html.replace(new RegExp(`(${escKw})`, "gi"), "<mark>$1</mark>");
+        }
+        html = html.replace(/(https?:\/\/[^\s<]+)/g, (m) => {
+            const cleanUrl = m.replace(/<\/?mark>/g, "");
+            return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${m}</a>`;
+        });
+        return html;
+    }
+
+    function showBanner(msg, type = "info", autoHideMs = 0) {
+        const el = document.getElementById("globalBanner");
+        if (!el) return;
+        el.className = `banner open ${type}`;
+        el.textContent = msg;
+        if (window._bannerTimer) clearTimeout(window._bannerTimer);
+        if (autoHideMs > 0) {
+            window._bannerTimer = setTimeout(() => {
+                el.classList.remove("open");
+            }, autoHideMs);
+        }
+    }
+
+    function hideBanner() {
+        const el = document.getElementById("globalBanner");
+        if (el) el.classList.remove("open");
+    }
+
+    function isGasUrlConfigured() {
+        const u = String(GAS_WEB_APP_URL || "").trim();
+        return Boolean(u && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(u));
+    }
+
+    function showLoginBanner(msg, type = "err") {
+        const el = document.getElementById("loginBanner");
+        if (!el) return;
+        if (!msg) {
+            el.classList.remove("open");
+            el.textContent = "";
+            return;
+        }
+        el.className = `banner open ${type}`;
+        el.textContent = msg;
+    }
+
+    function loadSession() {
+        try {
+            const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            appState.token = String(parsed.token || "").trim();
+            appState.username = String(parsed.username || "").trim();
+        } catch (_) {}
+    }
+
+    function saveSession(token, username, rememberDevice) {
+        appState.token = token;
+        appState.username = username;
+        const payload = JSON.stringify({ token, username });
+        try {
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            sessionStorage.removeItem(STORAGE_SESSION_KEY);
+            if (rememberDevice) {
+                localStorage.setItem(STORAGE_SESSION_KEY, payload);
+            } else {
+                sessionStorage.setItem(STORAGE_SESSION_KEY, payload);
+            }
+        } catch (_) {}
+    }
+
+    function clearLocalSession() {
+        appState.token = "";
+        appState.username = "";
+        try { localStorage.removeItem(STORAGE_SESSION_KEY); } catch (_) {}
+        try { sessionStorage.removeItem(STORAGE_SESSION_KEY); } catch (_) {}
+    }
+
+    function showLoginScreen(msg = "", type = "err") {
+        document.getElementById("appCard").style.display = "none";
+        document.getElementById("loginCard").style.display = "block";
+        if (!isGasUrlConfigured()) {
+            showLoginBanner("尚未設定後端網址：請先編輯 index.html 內的 GAS_WEB_APP_URL，貼上您的 Apps Script 網頁應用程式網址。", "info");
+        } else {
+            showLoginBanner(msg, type);
+        }
+    }
+
+    function showAppScreen() {
+        document.getElementById("loginCard").style.display = "none";
+        document.getElementById("appCard").style.display = "block";
+        const chip = document.getElementById("headerUserChip");
+        if (chip) chip.textContent = appState.username ? `(${appState.username})` : "";
+    }
+
+    // 透過 text/plain 呼叫 GAS Web App，避開瀏覽器跨網域 CORS preflight 限制
+    async function callGas(action, extraPayload = {}) {
+        if (!isGasUrlConfigured()) {
+            throw new Error("尚未在 index.html 設定有效的 GAS_WEB_APP_URL。");
+        }
+        const body = Object.assign({ action, token: appState.token }, extraPayload);
+        const res = await fetch(GAS_WEB_APP_URL.trim(), {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error(`連線失敗 (HTTP ${res.status})`);
+        const data = await res.json();
+        if (!data || !data.ok) {
+            if (data && data.authError) {
+                clearLocalSession();
+                showLoginScreen(data.error || "登入已過期，請重新登入。", "err");
+            }
+            const err = new Error((data && data.error) || "後端回傳錯誤");
+            err.authError = Boolean(data && data.authError);
+            throw err;
+        }
+        return data;
+    }
+
+    /* ==================== 帳號密碼登入／登出 ==================== */
+
+    async function submitLogin(ev) {
+        ev.preventDefault();
+        if (!isGasUrlConfigured()) {
+            showLoginBanner("請先在 index.html 設定 GAS_WEB_APP_URL 後再登入。", "err");
+            return;
+        }
+        const username = document.getElementById("loginUsername").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const remember = document.getElementById("loginRememberChk").checked;
+        const btn = document.getElementById("loginSubmitBtn");
+
+        if (!username || !password) {
+            showLoginBanner("請輸入帳號與密碼。", "err");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "驗證登入中...";
+        showLoginBanner("");
+
+        try {
+            const res = await callGas("login", { username, password });
+            saveSession(res.token, res.username || username, remember);
+            appState.lastBookId = String(res.lastBookId || "").trim();
+            document.getElementById("loginPassword").value = "";
+            showAppScreen();
+            await refreshLibrary({ autoResume: true });
+        } catch (err) {
+            showLoginBanner(err.message, "err");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "登入書庫";
+        }
+    }
+
+    async function logoutSession() {
+        const oldToken = appState.token;
+        clearLocalSession();
+        appState.books = [];
+        appState.currentBook = null;
+        appState.currentBookData = null;
+        appState.bookNotesCache.clear();
+        showLoginScreen("您已安全登出。", "ok");
+        if (oldToken && isGasUrlConfigured()) {
+            try {
+                await fetch(GAS_WEB_APP_URL.trim(), {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "logout", token: oldToken })
+                });
+            } catch (_) {}
+        }
+    }
+
+    /* ==================== 分頁切換 ==================== */
+
+    function switchTab(tabName) {
+        appState.activeTab = tabName;
+        document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.tab === tabName);
+        });
+        document.querySelectorAll(".tab-panel").forEach(panel => {
+            panel.classList.toggle("active", panel.id === `panel-${tabName}`);
+        });
+        if (tabName === "add") {
+            populateAddNoteBookSelect();
+        }
+    }
+
+    /* ==================== 書架與單書瀏覽 ==================== */
+
+    async function refreshLibrary(options = {}) {
+        if (!appState.token) {
+            showLoginScreen();
+            return;
+        }
+        hideBanner();
+        appState.bookNotesCache.clear();
+        document.getElementById("bookGridContainer").innerHTML = `<div class="empty-hint">載入書庫總表中...</div>`;
+        try {
+            const res = await callGas("getLibrary");
+            appState.books = res.books || [];
+            if (typeof res.lastBookId === "string") {
+                appState.lastBookId = res.lastBookId.trim();
+            }
+            renderLibraryGrid();
+            populateAddNoteBookSelect();
+            if (appState.currentBook) {
+                const updated = appState.books.find(b => b.sheetId === appState.currentBook.sheetId);
+                if (updated) {
+                    openBookDetail(updated.sheetId);
+                } else {
+                    closeBookDetail();
+                }
+            } else if (options.autoResume && appState.lastBookId) {
+                const resumeBook = appState.books.find(b => b.sheetId === appState.lastBookId);
+                if (resumeBook) {
+                    openBookDetail(resumeBook.sheetId);
+                }
+            }
+        } catch (err) {
+            if (err && err.authError) return;
+            showBanner("讀取書庫失敗：" + err.message, "err");
+            document.getElementById("bookGridContainer").innerHTML = `<div class="empty-hint">無法載入書庫，請檢查網路連線。</div>`;
+        }
+    }
+
+    function setStatusFilter(st) {
+        appState.statusFilter = st;
+        document.querySelectorAll("#statusFilterPills .pill-btn").forEach(b => {
+            b.classList.toggle("active", b.dataset.st === st);
+        });
+        renderLibraryGrid();
+    }
+
+    function statusBadgeClass(st) {
+        if (st === "已讀完") return "st-done";
+        if (st === "待讀") return "st-todo";
+        return "st-reading";
+    }
+
+    function renderLibraryGrid() {
+        const container = document.getElementById("bookGridContainer");
+        if (!container) return;
+        const q = (document.getElementById("bookFilterInput")?.value || "").trim().toLowerCase();
+
+        const filtered = appState.books.filter(b => {
+            if (appState.statusFilter !== "全部" && b.status !== appState.statusFilter) return false;
+            if (!q) return true;
+            return (
+                b.title.toLowerCase().includes(q) ||
+                b.author.toLowerCase().includes(q) ||
+                b.tags.toLowerCase().includes(q)
+            );
+        });
+
+        if (filtered.length === 0) {
+            container.innerHTML = appState.books.length === 0
+                ? `<div class="empty-hint">書庫目前是空的，請點上方「開新書」建立新書或匯入既有筆記試算表。</div>`
+                : `<div class="empty-hint">找不到符合條件的書籍。</div>`;
+            return;
+        }
+
+        container.innerHTML = `<div class="book-grid">${filtered.map(b => `
+            <article class="book-card" onclick="openBookDetail('${escapeHtml(b.sheetId)}')">
+                <div class="book-card-title">${escapeHtml(b.title)}</div>
+                ${b.author ? `<div class="book-card-author">${escapeHtml(b.author)}</div>` : ""}
+                <div class="book-card-foot">
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <span class="status-badge ${statusBadgeClass(b.status)}">${escapeHtml(b.status)}</span>
+                        ${b.sheetId === appState.lastBookId ? `<span class="last-read-badge">上次閱讀</span>` : ""}
+                    </div>
+                    ${b.tags ? `<span class="tag-text">${escapeHtml(b.tags)}</span>` : ""}
+                </div>
+            </article>
+        `).join("")}</div>`;
+    }
+
+    function parseTocLines(tocStr) {
+        return String(tocStr || "")
+            .split(/\r?\n/)
+            .map(s => s.trim())
+            .filter(Boolean);
+    }
+
+    async function openBookDetail(sheetId, forceReload = false) {
+        const book = appState.books.find(b => b.sheetId === sheetId);
+        if (!book) return;
+        const prevLastId = appState.lastBookId;
+        appState.currentBook = book;
+        appState.lastBookId = sheetId;
+        renderLibraryGrid();
+
+        switchTab("library");
+        document.getElementById("libraryListView").style.display = "none";
+        document.getElementById("bookDetailView").style.display = "block";
+        document.getElementById("detailTitle").textContent = book.title;
+        document.getElementById("detailSubtitle").textContent = [book.author, book.tags].filter(Boolean).join(" ・ ");
+        document.getElementById("detailStatusSelect").value = book.status || "閱讀中";
+        document.getElementById("detailSheetLink").href = book.url || `https://docs.google.com/spreadsheets/d/${sheetId}/edit`;
+        document.getElementById("detailKeywordFilter").value = "";
+        document.getElementById("detailOnlyRefChk").checked = false;
+
+        if (!forceReload && appState.bookNotesCache.has(sheetId)) {
+            renderBookDetailContent(appState.bookNotesCache.get(sheetId));
+            if (prevLastId !== sheetId) {
+                callGas("setLastBook", { sheetId }).catch(() => {});
+            }
+            return;
+        }
+
+        document.getElementById("detailNotesList").innerHTML = `<div class="empty-hint">載入本書筆記中...</div>`;
+        document.getElementById("detailMetaBox").style.display = "none";
+        document.getElementById("detailTocBox").style.display = "none";
+
+        try {
+            const res = await callGas("getBookNotes", { sheetId, markLastRead: prevLastId !== sheetId });
+            appState.bookNotesCache.set(sheetId, res.data);
+            renderBookDetailContent(res.data);
+        } catch (err) {
+            if (err && err.authError) return;
+            document.getElementById("detailNotesList").innerHTML = `<div class="empty-hint">讀取筆記失敗：${escapeHtml(err.message)}</div>`;
+        }
+    }
+
+    function renderBookDetailContent(data) {
+        appState.currentBookData = data;
+
+        const metaBox = document.getElementById("detailMetaBox");
+        if (data.meta) {
+            document.getElementById("detailMetaText").textContent = data.meta;
+            metaBox.style.display = "block";
+            metaBox.open = false;
+        } else {
+            metaBox.style.display = "none";
+        }
+
+        const chapSel = document.getElementById("detailChapterFilter");
+        const chapters = data.chapters || [];
+        chapSel.innerHTML = `<option value="">全部章節（共 ${data.notes.length} 則）</option>` +
+            chapters.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+        const tocBox = document.getElementById("detailTocBox");
+        const tocItems = chapters.length > 0 ? chapters : parseTocLines(data.toc);
+        if (tocItems.length > 0) {
+            const chipsEl = document.getElementById("detailTocChips");
+            chipsEl.innerHTML =
+                `<button type="button" class="toc-chip active" data-chap="" onclick="selectDetailChapter('')">全部</button>` +
+                tocItems.map(c => `<button type="button" class="toc-chip" data-chap="${escapeHtml(c)}" onclick="selectDetailChapter('${escapeHtml(c.replace(/'/g, "\\'"))}')">${escapeHtml(c)}</button>`).join("");
+            tocBox.style.display = "block";
+        } else {
+            tocBox.style.display = "none";
+        }
+
+        renderBookNotesList();
+    }
+
+    function selectDetailChapter(chap) {
+        const chapSel = document.getElementById("detailChapterFilter");
+        if (chapSel) chapSel.value = chap;
+        document.querySelectorAll("#detailTocChips .toc-chip").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.chap === chap);
+        });
+        renderBookNotesList();
+    }
+
+    function renderBookNotesList() {
+        const listEl = document.getElementById("detailNotesList");
+        const metaEl = document.getElementById("detailNotesMeta");
+        const data = appState.currentBookData;
+        if (!data || !listEl) return;
+
+        const selChap = document.getElementById("detailChapterFilter").value;
+        const kw = (document.getElementById("detailKeywordFilter").value || "").trim();
+        const kwLower = kw.toLowerCase();
+        const onlyRef = document.getElementById("detailOnlyRefChk").checked;
+
+        document.querySelectorAll("#detailTocChips .toc-chip").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.chap === selChap);
+        });
+
+        const filtered = (data.notes || []).filter(n => {
+            if (selChap && n.chapter !== selChap) return false;
+            if (onlyRef && !n.reflection && !n.memo) return false;
+            if (!kwLower) return true;
+            return [n.chapter, n.page, n.content, n.reflection, n.memo].join("\n").toLowerCase().includes(kwLower);
+        });
+
+        metaEl.textContent = `顯示 ${filtered.length} / 共 ${data.notes.length} 則筆記`;
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = `<div class="empty-hint">目前條件下尚無筆記。</div>`;
+            return;
+        }
+
+        listEl.innerHTML = filtered.map(n => `
+            <article class="note-card">
+                <div class="note-head">
+                    <span class="note-chap-badge">${escapeHtml(n.chapter || "未分類章節")}</span>
+                    ${n.page ? `<span class="note-page-badge">p. ${escapeHtml(n.page)}</span>` : ""}
+                </div>
+                ${n.content ? `<div class="note-content">${renderRichText(n.content, kw)}</div>` : ""}
+                ${n.reflection ? `<div class="note-reflection"><span class="note-reflection-lbl">心得</span>${renderRichText(n.reflection, kw)}</div>` : ""}
+                ${n.memo ? `<div class="note-memo"><span class="note-memo-lbl">備註</span>${renderRichText(n.memo, kw)}</div>` : ""}
+            </article>
+        `).join("");
+    }
+
+    function closeBookDetail() {
+        appState.currentBook = null;
+        appState.currentBookData = null;
+        document.getElementById("bookDetailView").style.display = "none";
+        document.getElementById("libraryListView").style.display = "block";
+    }
+
+    async function onDetailStatusChange() {
+        if (!appState.currentBook) return;
+        const newStatus = document.getElementById("detailStatusSelect").value;
+        try {
+            await callGas("updateBookStatus", { sheetId: appState.currentBook.sheetId, status: newStatus });
+            appState.currentBook.status = newStatus;
+            renderLibraryGrid();
+            showBanner(`已將《${appState.currentBook.title}》狀態更新為「${newStatus}」`, "ok", 2200);
+        } catch (err) {
+            showBanner("更新狀態失敗：" + err.message, "err");
+        }
+    }
+
+    function jumpToAddNoteForCurrentBook() {
+        if (appState.currentBook) {
+            appState.lastBookId = appState.currentBook.sheetId;
+            const sel = document.getElementById("addBookSelect");
+            if (sel) sel.value = appState.currentBook.sheetId;
+        }
+        switchTab("add");
+    }
+
+    /* ==================== 跨書全文搜尋 ==================== */
+
+    async function runCrossBookSearch() {
+        const kw = (document.getElementById("crossSearchInput").value || "").trim();
+        const onlyRef = document.getElementById("crossOnlyRefChk").checked;
+        const metaEl = document.getElementById("crossSearchMeta");
+        const resEl = document.getElementById("crossSearchResults");
+        const btn = document.getElementById("crossSearchBtn");
+
+        if (!kw) {
+            metaEl.textContent = "";
+            resEl.innerHTML = `<div class="empty-hint">請輸入要搜尋的關鍵字。</div>`;
+            return;
+        }
+
+        btn.disabled = true;
+        metaEl.textContent = "正在跨書搜尋所有 Google 試算表...";
+        resEl.innerHTML = `<div class="empty-hint">搜尋中，請稍候...</div>`;
+
+        try {
+            const data = await callGas("searchAll", { query: kw, onlyWithReflection: onlyRef });
+            const items = data.results || [];
+            metaEl.textContent = `在書庫中共找到 ${items.length} 則符合「${kw}」的筆記`;
+            if (data.warnings && data.warnings.length > 0) {
+                showBanner(data.warnings.join("；"), "info", 5000);
+            }
+            if (items.length === 0) {
+                resEl.innerHTML = `<div class="empty-hint">所有書籍中均查無「${escapeHtml(kw)}」相關筆記。</div>`;
+                return;
+            }
+            resEl.innerHTML = items.map(it => `
+                <article class="note-card">
+                    <div class="note-head">
+                        <a href="#" style="font-weight: 700; text-decoration: none;" onclick="openBookDetail('${escapeHtml(it.sheetId)}'); return false;">📖 ${escapeHtml(it.bookTitle)}</a>
+                        <span>${escapeHtml(it.chapter || "")}${it.page ? ` ・ p.${escapeHtml(it.page)}` : ""}</span>
+                    </div>
+                    ${it.content ? `<div class="note-content">${renderRichText(it.content, kw)}</div>` : ""}
+                    ${it.reflection ? `<div class="note-reflection"><span class="note-reflection-lbl">心得</span>${renderRichText(it.reflection, kw)}</div>` : ""}
+                    ${it.memo ? `<div class="note-memo"><span class="note-memo-lbl">備註</span>${renderRichText(it.memo, kw)}</div>` : ""}
+                </article>
+            `).join("");
+        } catch (err) {
+            metaEl.textContent = "";
+            resEl.innerHTML = `<div class="empty-hint">搜尋失敗：${escapeHtml(err.message)}</div>`;
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    /* ==================== 新增筆記 ==================== */
+
+    function populateAddNoteBookSelect() {
+        const sel = document.getElementById("addBookSelect");
+        if (!sel) return;
+        const preferredId = (appState.currentBook && appState.currentBook.sheetId) || appState.lastBookId || sel.value || "";
+
+        if (appState.books.length === 0) {
+            sel.innerHTML = `<option value="">（書庫尚無書籍，請先開新書）</option>`;
+            return;
+        }
+        sel.innerHTML = appState.books.map(b =>
+            `<option value="${escapeHtml(b.sheetId)}">${escapeHtml(b.title)}${b.author ? ` — ${escapeHtml(b.author)}` : ""}</option>`
+        ).join("");
+
+        if (preferredId && appState.books.some(b => b.sheetId === preferredId)) {
+            sel.value = preferredId;
+        }
+        onAddBookChange();
+    }
+
+    async function onAddBookChange() {
+        const sheetId = document.getElementById("addBookSelect").value;
+        const dl = document.getElementById("addChapterDatalist");
+        if (!sheetId || !dl) return;
+
+        let bookData = appState.bookNotesCache.get(sheetId);
+        if (!bookData) {
+            try {
+                const res = await callGas("getBookNotes", { sheetId });
+                bookData = res.data;
+                appState.bookNotesCache.set(sheetId, bookData);
+            } catch (_) {
+                return;
+            }
+        }
+        const mergedChaps = [];
+        const seen = new Set();
+        [...(bookData.chapters || []), ...parseTocLines(bookData.toc)].forEach(c => {
+            if (c && !seen.has(c)) {
+                seen.add(c);
+                mergedChaps.push(c);
+            }
+        });
+        dl.innerHTML = mergedChaps.map(c => `<option value="${escapeHtml(c)}"></option>`).join("");
+    }
+
+    async function submitAddNote(ev) {
+        ev.preventDefault();
+        const sheetId = document.getElementById("addBookSelect").value;
+        const chapter = document.getElementById("addChapterInput").value.trim();
+        const page = document.getElementById("addPageInput").value.trim();
+        const content = document.getElementById("addContentInput").value.trim();
+        const reflection = document.getElementById("addReflectionInput").value.trim();
+        const memo = document.getElementById("addMemoInput").value.trim();
+        const btn = document.getElementById("addNoteSubmitBtn");
+        const stEl = document.getElementById("addNoteStatus");
+
+        if (!sheetId) {
+            showBanner("請先選擇書籍。", "err");
+            return;
+        }
+        if (!content && !reflection && !memo) {
+            showBanner("「內容」、「心得」、「備註」至少需填寫一項。", "err");
+            return;
+        }
+
+        btn.disabled = true;
+        stEl.textContent = "寫入中...";
+        try {
+            const res = await callGas("addNote", { sheetId, chapter, page, content, reflection, memo });
+            appState.lastBookId = sheetId;
+            appState.bookNotesCache.delete(sheetId);
+            renderLibraryGrid();
+            document.getElementById("addContentInput").value = "";
+            document.getElementById("addReflectionInput").value = "";
+            document.getElementById("addMemoInput").value = "";
+            stEl.textContent = `已儲存至第 ${res.rowNum} 列！`;
+            showBanner(`筆記已成功寫入 Google 試算表（第 ${res.rowNum} 列），可繼續記錄下一則！`, "ok", 3000);
+        } catch (err) {
+            stEl.textContent = "";
+            showBanner("寫入失敗：" + err.message, "err");
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    /* ==================== 一鍵開新書／匯入既有試算表 ==================== */
+
+    function setNewBookMode(mode) {
+        document.getElementById("modeCreateBtn").classList.toggle("active", mode === "create");
+        document.getElementById("modeLinkBtn").classList.toggle("active", mode === "link");
+        document.getElementById("createBookForm").style.display = mode === "create" ? "block" : "none";
+        document.getElementById("linkBookForm").style.display = mode === "link" ? "block" : "none";
+    }
+
+    async function submitCreateBook(ev) {
+        ev.preventDefault();
+        const btn = document.getElementById("createBookSubmitBtn");
+        btn.disabled = true;
+        btn.textContent = "正在建立試算表...";
+        try {
+            const res = await callGas("createBook", {
+                title: document.getElementById("nbTitle").value.trim(),
+                author: document.getElementById("nbAuthor").value.trim(),
+                publisher: document.getElementById("nbPublisher").value.trim(),
+                isbn: document.getElementById("nbIsbn").value.trim(),
+                pubDate: document.getElementById("nbPubDate").value.trim(),
+                status: document.getElementById("nbStatus").value,
+                tags: document.getElementById("nbTags").value.trim(),
+                toc: document.getElementById("nbToc").value.trim()
+            });
+            document.getElementById("createBookForm").reset();
+            appState.books.push(res.book);
+            renderLibraryGrid();
+            populateAddNoteBookSelect();
+            showBanner(`已自動建立《讀書筆記-${res.book.title}》並加入書庫總表！`, "ok", 4000);
+            openBookDetail(res.book.sheetId, true);
+        } catch (err) {
+            showBanner("建立新書失敗：" + err.message, "err");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "一鍵建立新書筆記試算表";
+        }
+    }
+
+    async function submitLinkBook(ev) {
+        ev.preventDefault();
+        const btn = document.getElementById("linkBookSubmitBtn");
+        btn.disabled = true;
+        btn.textContent = "讀取並匯入中...";
+        try {
+            const res = await callGas("linkExistingBook", {
+                url: document.getElementById("lkUrl").value.trim(),
+                tags: document.getElementById("lkTags").value.trim(),
+                status: document.getElementById("lkStatus").value
+            });
+            document.getElementById("linkBookForm").reset();
+            appState.books.push(res.book);
+            renderLibraryGrid();
+            populateAddNoteBookSelect();
+            showBanner(`已成功將《${res.book.title}》加入書庫總表！`, "ok", 4000);
+            openBookDetail(res.book.sheetId, true);
+        } catch (err) {
+            showBanner("匯入失敗：" + err.message, "err");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "加入書庫總表";
+        }
+    }
+
+    /* ==================== 啟動 ==================== */
+    window.onload = function() {
+        loadSession();
+        if (isGasUrlConfigured() && appState.token) {
+            showAppScreen();
+            refreshLibrary({ autoResume: true });
+        } else {
+            showLoginScreen();
+        }
+    };
+</script>
+
+</body>
+</html>
